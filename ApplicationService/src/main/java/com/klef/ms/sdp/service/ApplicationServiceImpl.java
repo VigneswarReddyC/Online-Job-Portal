@@ -6,6 +6,8 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.ms.sdp.client.JobClient;
+import com.klef.ms.sdp.dto.JobResponse;
 import com.klef.ms.sdp.entity.Application;
 import com.klef.ms.sdp.repository.ApplicationRepository;
 
@@ -14,9 +16,19 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     @Autowired
     private ApplicationRepository repo;
+    
+    @Autowired
+    private JobClient jobClient;
 
     @Override
     public Application addApplication(Application application) {
+
+        JobResponse job = jobClient.getJobById(application.getJobId());
+
+        if (job == null) {
+            return null;
+        }
+
         return repo.save(application);
     }
 
