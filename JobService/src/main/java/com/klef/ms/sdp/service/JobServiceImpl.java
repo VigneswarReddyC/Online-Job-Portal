@@ -1,6 +1,7 @@
 package com.klef.ms.sdp.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,9 +22,26 @@ public class JobServiceImpl implements JobService
     }
 
     @Override
-    public Job updateJob(Job job)
+    public Job updateJob(Long id, Job job)
     {
-        return jobRepository.save(job);
+        Optional<Job> optional = jobRepository.findById(id);
+
+        if (optional.isPresent())
+        {
+            Job existingJob = optional.get();
+
+            existingJob.setJobTitle(job.getJobTitle());
+            existingJob.setCompanyName(job.getCompanyName());
+            existingJob.setJobGeo(job.getJobGeo());
+            existingJob.setJobDescription(job.getJobDescription());
+            existingJob.setJobType(job.getJobType());
+            existingJob.setJobLevel(job.getJobLevel());
+            existingJob.setUrl(job.getUrl());
+
+            return jobRepository.save(existingJob);
+        }
+
+        return null;
     }
 
     @Override
@@ -39,8 +57,17 @@ public class JobServiceImpl implements JobService
     }
 
     @Override
-    public void deleteJob(Long id)
+    public String deleteJob(Long id)
     {
-        jobRepository.deleteById(id);
+        Optional<Job> optional = jobRepository.findById(id);
+
+        if (optional.isPresent())
+        {
+            jobRepository.deleteById(id);
+
+            return "Job deleted successfully";
+        }
+
+        return "Job ID not found to delete";
     }
 }

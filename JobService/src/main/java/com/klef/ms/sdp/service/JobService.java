@@ -8,11 +8,11 @@ public interface JobService
 {
     Job addJob(Job job);
 
-    Job updateJob(Job job);
+    Job updateJob(Long id, Job job);
 
     Job getJobById(Long id);
 
     List<Job> getAllJobs();
 
-    void deleteJob(Long id);
+    String deleteJob(Long id);
 }
