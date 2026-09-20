@@ -3,8 +3,11 @@ package com.klef.ms.sdp.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,32 +26,63 @@ public class ApplicationController {
     private ApplicationService service;
 
     @GetMapping("/")
-    public String home() {
-        return "Application Service is Running";
+    public String test() {
+        return "Application Service Project";
     }
 
     @PostMapping("/add")
-    public Application addApplication(@RequestBody Application application) {
-        return service.addApplication(application);
+    public ResponseEntity<Application> addApplication(
+            @RequestBody Application application) {
+
+        Application a = service.addApplication(application);
+
+        return ResponseEntity.status(201).body(a);
     }
 
     @GetMapping("/displayall")
-    public List<Application> displayAllApplications() {
-        return service.displayAllApplications();
+    public ResponseEntity<List<Application>> displayAllApplications() {
+
+        List<Application> applications =
+                service.displayAllApplications();
+
+        return ResponseEntity.status(200).body(applications);
     }
 
     @GetMapping("/display")
-    public Application displayApplicationById(@RequestParam Long id) {
-        return service.displayApplicationById(id);
+    public ResponseEntity<?> displayApplicationById(
+            @RequestParam Long id) {
+
+        Application application =
+                service.displayApplicationById(id);
+
+        if (application != null) {
+            return ResponseEntity.status(200).body(application);
+        } else {
+            return ResponseEntity.status(404)
+                    .body("Application ID Not Found");
+        }
     }
 
     @PutMapping("/update")
-    public Application updateApplication(@RequestBody Application application) {
-        return service.updateApplication(application);
+    public ResponseEntity<?> updateApplication(
+            @RequestBody Application application) {
+
+        Application a = service.updateApplication(application);
+
+        if (a != null) {
+            return ResponseEntity.ok(a);
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Application ID Not Found");
+        }
     }
 
     @DeleteMapping("/delete/{id}")
-    public String deleteApplicationById(@org.springframework.web.bind.annotation.PathVariable Long id) {
-        return service.deleteApplicationById(id);
+    public ResponseEntity<String> deleteApplicationById(
+            @PathVariable Long id) {
+
+        String message = service.deleteApplicationById(id);
+
+        return new ResponseEntity<>(message, HttpStatus.OK);
     }
 }
