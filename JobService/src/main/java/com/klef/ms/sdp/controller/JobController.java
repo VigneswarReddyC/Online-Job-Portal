@@ -78,4 +78,12 @@ public class JobController {
 
         return new ResponseEntity<>(message, HttpStatus.OK);
     }
+    
+    @GetMapping("/fetch")
+    public ResponseEntity<List<Job>> fetchJobsFromAPI() {
+
+        List<Job> jobs = service.fetchJobsFromAPI();
+
+        return ResponseEntity.status(200).body(jobs);
+    }
 }
