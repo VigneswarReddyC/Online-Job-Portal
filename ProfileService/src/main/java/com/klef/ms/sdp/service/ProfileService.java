@@ -2,6 +2,10 @@ package com.klef.ms.sdp.service;
 
 import java.util.List;
 
+import org.springframework.security.core.userdetails.UserDetails;
+
+import com.klef.ms.sdp.dto.LoginRequest;
+import com.klef.ms.sdp.dto.LoginResponse;
 import com.klef.ms.sdp.entity.Profile;
 
 public interface ProfileService
@@ -15,4 +19,8 @@ public interface ProfileService
     Profile displayProfileById(Long id);
 
     String deleteProfileById(Long id);
+
+    LoginResponse login(LoginRequest request);
+
+    UserDetails loadUserByUsername(String username);
 }
