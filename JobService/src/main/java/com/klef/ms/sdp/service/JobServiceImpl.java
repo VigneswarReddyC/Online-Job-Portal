@@ -1,6 +1,13 @@
 package com.klef.ms.sdp.service;
 
 import java.util.List;
+
+import java.util.ArrayList;
+
+import org.springframework.web.client.RestTemplate;
+
+import com.klef.ms.sdp.dto.JobicyJob;
+import com.klef.ms.sdp.dto.JobicyResponse;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +21,9 @@ public class JobServiceImpl implements JobService {
 
     @Autowired
     private JobRepository repo;
+    
+    @Autowired
+    private RestTemplate restTemplate;
 
     @Override
     public Job addJob(Job job) {
@@ -69,5 +79,43 @@ public class JobServiceImpl implements JobService {
 
             return "Job ID Not Found";
         }
+    }
+    
+    @Override
+    public List<Job> fetchJobsFromAPI() {
+
+        String url = "https://jobicy.com/api/v2/remote-jobs?count=20";
+
+        JobicyResponse response =
+                restTemplate.getForObject(url, JobicyResponse.class);
+
+        List<Job> savedJobs = new ArrayList<>();
+
+        if (response != null && response.getJobs() != null) {
+
+            for (JobicyJob apiJob : response.getJobs()) {
+
+                Job job = new Job();
+
+                job.setJobTitle(apiJob.getJobTitle());
+                job.setCompanyName(apiJob.getCompanyName());
+                job.setJobGeo(apiJob.getJobGeo());
+                job.setJobDescription(apiJob.getJobDescription());
+                job.setJobLevel(apiJob.getJobLevel());
+                job.setUrl(apiJob.getUrl());
+
+                if (apiJob.getJobType() != null
+                        && !apiJob.getJobType().isEmpty()) {
+
+                    job.setJobType(apiJob.getJobType().get(0));
+                }
+
+                Job savedJob = repo.save(job);
+
+                savedJobs.add(savedJob);
+            }
+        }
+
+        return savedJobs;
     }
 }

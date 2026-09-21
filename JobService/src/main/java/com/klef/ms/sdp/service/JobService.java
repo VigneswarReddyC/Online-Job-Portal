@@ -15,4 +15,6 @@ public interface JobService {
     public Job displayJobById(Long id);
 
     public String deleteJobById(Long id);
+    
+    public List<Job> fetchJobsFromAPI();
 }
