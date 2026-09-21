@@ -32,6 +32,10 @@ public class Job {
     @Column(name = "url")
     private String url;
 
+    @ManyToOne
+    @JoinColumn(name = "recruiter_id")
+    private Recruiter recruiter;
+
 
     // Getters and Setters
 
@@ -99,6 +103,13 @@ public class Job {
         this.url = url;
     }
 
+    public Recruiter getRecruiter() {
+        return recruiter;
+    }
+
+    public void setRecruiter(Recruiter recruiter) {
+        this.recruiter = recruiter;
+    }
 
     @Override
     public String toString() {
@@ -111,6 +122,7 @@ public class Job {
                 ", jobType='" + jobType + '\'' +
                 ", jobLevel='" + jobLevel + '\'' +
                 ", url='" + url + '\'' +
+                ", recruiter=" + recruiter +
                 '}';
     }
 }
