@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.klef.ms.sdp.dto.JobRequest;
 import com.klef.ms.sdp.entity.Job;
 import com.klef.ms.sdp.service.JobService;
 
@@ -25,65 +26,110 @@ public class JobController {
     @Autowired
     private JobService service;
 
+
     @GetMapping("/")
     public String test() {
+
         return "Job Service Project";
     }
 
+
     @PostMapping("/add")
-    public ResponseEntity<Job> addJob(@RequestBody Job job) {
+    public ResponseEntity<?> addJob(
+            @RequestBody JobRequest request) {
 
-        Job j = service.addJob(job);
+        try {
 
-        return ResponseEntity.status(201).body(j);
+            Job job = service.addJob(request);
+
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(job);
+
+        } catch (RuntimeException e) {
+
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(e.getMessage());
+        }
     }
+
 
     @GetMapping("/displayall")
     public ResponseEntity<List<Job>> displayAllJobs() {
 
         List<Job> jobs = service.displayAllJobs();
 
-        return ResponseEntity.status(200).body(jobs);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(jobs);
     }
 
+
     @GetMapping("/display")
-    public ResponseEntity<?> displayJobById(@RequestParam Long id) {
+    public ResponseEntity<?> displayJobById(
+            @RequestParam Long id) {
 
         Job job = service.displayJobById(id);
 
         if (job != null) {
-            return ResponseEntity.status(200).body(job);
+
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(job);
+
         } else {
-            return ResponseEntity.status(404).body("Job ID Not Found");
-        }
-    }
 
-    @PutMapping("/update")
-    public ResponseEntity<?> updateJob(@RequestBody Job job) {
-
-        Job j = service.updateJob(job);
-
-        if (j != null) {
-            return ResponseEntity.ok(j);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
                     .body("Job ID Not Found");
         }
     }
 
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<String> deleteJobById(@PathVariable Long id) {
 
-        String message = service.deleteJobById(id);
+    @PutMapping("/update")
+    public ResponseEntity<?> updateJob(
+            @RequestBody Job job) {
 
-        return new ResponseEntity<>(message, HttpStatus.OK);
+        Job j = service.updateJob(job);
+
+        if (j != null) {
+
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(j);
+
+        } else {
+
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body("Job ID Not Found");
+        }
     }
-    
+
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<String> deleteJobById(
+            @PathVariable Long id) {
+
+        String message =
+                service.deleteJobById(id);
+
+        return new ResponseEntity<>(
+                message,
+                HttpStatus.OK
+        );
+    }
+
+
     @GetMapping("/fetch")
     public ResponseEntity<List<Job>> fetchJobsFromAPI() {
 
-        List<Job> jobs = service.fetchJobsFromAPI();
+        List<Job> jobs =
+                service.fetchJobsFromAPI();
 
-        return ResponseEntity.status(200).body(jobs);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(jobs);
     }
 }
