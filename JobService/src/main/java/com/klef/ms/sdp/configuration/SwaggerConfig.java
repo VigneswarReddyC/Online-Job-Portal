@@ -20,6 +20,6 @@ public class SwaggerConfig {
                         .description("REST API Documentation for Job Portal Job Service")
                         .contact(new Contact()
                                 .name("ONLINE JOB MANAGEMENT PORTAL")
-                                .email("job@example.com")));
+                                .email("2400030159@kluniversity.com")));
     }
 }
