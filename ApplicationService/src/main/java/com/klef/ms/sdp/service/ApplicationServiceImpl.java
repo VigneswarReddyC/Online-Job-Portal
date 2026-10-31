@@ -1,6 +1,8 @@
 package com.klef.ms.sdp.service;
 
 import java.util.List;
+import com.klef.ms.sdp.client.ProfileClient;
+import com.klef.ms.sdp.dto.ProfileResponse;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,16 +20,40 @@ public class ApplicationServiceImpl implements ApplicationService {
     private ApplicationRepository repo;
     
     @Autowired
+    private ProfileClient profileClient;
+    
+    @Autowired
     private JobClient jobClient;
 
+   
     @Override
     public Application addApplication(Application application) {
 
-        JobResponse job = jobClient.getJobById(application.getJobId());
+        if (application.getJobId() == null ||
+            application.getProfileId() == null) {
+            throw new IllegalArgumentException(
+                "Job ID and Profile ID are required"
+            );
+        }
+
+        // Validate Job through Job Service
+        JobResponse job =
+            jobClient.getJobById(application.getJobId());
 
         if (job == null) {
-            return null;
+            throw new RuntimeException("Job not found");
         }
+
+        // Validate Profile through Profile Service
+        ProfileResponse profile =
+            profileClient.getProfileById(application.getProfileId());
+
+        if (profile == null) {
+            throw new RuntimeException("Profile not found");
+        }
+
+        application.setStatus("APPLIED");
+        application.setAppliedDate(java.time.LocalDateTime.now());
 
         return repo.save(application);
     }
