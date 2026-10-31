@@ -54,7 +54,7 @@ public class SecurityConfig
                     "/v3/api-docs/**"
                 ).permitAll()
 
-                // Profile operations require JOB_SEEKER
+                
                 .requestMatchers("/profile/**")
                 .hasRole("JOB_SEEKER")
 
