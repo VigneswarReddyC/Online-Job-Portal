@@ -35,7 +35,7 @@ public class ProfileServiceImpl implements ProfileService
         // Every normal registration is a JOB_SEEKER
         profile.setRole(Role.JOB_SEEKER);
 
-        // Encrypt password before storing
+        // Encrypting password before storing
         profile.setPassword(
             passwordEncoder.encode(profile.getPassword())
         );
@@ -67,8 +67,7 @@ public class ProfileServiceImpl implements ProfileService
             existing.setExperience(profile.getExperience());
             existing.setResumeUrl(profile.getResumeUrl());
 
-            // Do NOT overwrite password
-            // Do NOT overwrite role
+         
 
             return repo.save(existing);
         }
