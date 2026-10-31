@@ -31,12 +31,26 @@ public class ApplicationController {
     }
 
     @PostMapping("/add")
-    public ResponseEntity<Application> addApplication(
+    public ResponseEntity<?> addApplication(
             @RequestBody Application application) {
 
-        Application a = service.addApplication(application);
+        try {
+            Application saved = service.addApplication(application);
 
-        return ResponseEntity.status(201).body(a);
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(saved);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+
+        } catch (RuntimeException e) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_GATEWAY)
+                    .body("Unable to validate job/profile: " + e.getMessage());
+        }
     }
 
     @GetMapping("/displayall")
