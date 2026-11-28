@@ -12,6 +12,7 @@ import com.klef.ms.sdp.client.JobClient;
 import com.klef.ms.sdp.dto.JobResponse;
 import com.klef.ms.sdp.entity.Application;
 import com.klef.ms.sdp.repository.ApplicationRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 
 @Service
 public class ApplicationServiceImpl implements ApplicationService {
@@ -25,12 +26,16 @@ public class ApplicationServiceImpl implements ApplicationService {
     @Autowired
     private JobClient jobClient;
 
-   
     @Override
+    @CircuitBreaker(
+        name = "ApplicationValidation",
+        fallbackMethod = "ApplicationServiceFallback"
+    )
     public Application addApplication(Application application) {
 
         if (application.getJobId() == null ||
             application.getProfileId() == null) {
+
             throw new IllegalArgumentException(
                 "Job ID and Profile ID are required"
             );
@@ -56,6 +61,25 @@ public class ApplicationServiceImpl implements ApplicationService {
         application.setAppliedDate(java.time.LocalDateTime.now());
 
         return repo.save(application);
+    }
+    
+    public Application ApplicationServiceFallback(
+            Application application,
+            Throwable throwable) {
+
+        System.out.println("================================");
+        System.out.println("Job/Profile Service is unavailable!");
+        System.out.println("Circuit Breaker Fallback executed.");
+        System.out.println("Error: " + throwable.getMessage());
+        System.out.println("================================");
+
+        if (throwable instanceof IllegalArgumentException) {
+            throw (IllegalArgumentException) throwable;
+        }
+
+        throw new RuntimeException(
+            "Unable to submit application. Job/Profile Service is unavailable."
+        );
     }
 
     @Override
