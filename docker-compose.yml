@@ -44,6 +44,9 @@ services:
       - "2029:2029"
     environment:
       EUREKA_INSTANCE_STATUSPAGEURL: http://localhost:2029/actuator/info
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
     depends_on:
       - eureka-server
       - profile-service
@@ -63,6 +66,10 @@ services:
       - "7001:7001"
     environment:
       EUREKA_INSTANCE_STATUSPAGEURL: http://localhost:7001/actuator/info
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_APPNAME: ProfileService
+      EUREKA_INSTANCE_HOSTNAME: profile-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
     depends_on:
       eureka-server:
         condition: service_started
@@ -82,6 +89,10 @@ services:
       - "7002:7002"
     environment:
       EUREKA_INSTANCE_STATUSPAGEURL: http://localhost:7002/actuator/info
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_APPNAME: JobService
+      EUREKA_INSTANCE_HOSTNAME: job-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
     depends_on:
       eureka-server:
         condition: service_started
@@ -101,6 +112,10 @@ services:
       - "7003:7003"
     environment:
       EUREKA_INSTANCE_STATUSPAGEURL: http://localhost:7003/actuator/info
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_APPNAME: ApplicationService
+      EUREKA_INSTANCE_HOSTNAME: application-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
     depends_on:
       eureka-server:
         condition: service_started
